@@ -1,0 +1,61 @@
+{
+  "repository": "wrench-project/task_clustering_batch_datasets",
+  "commit": "f349db7f7783333f668e79618da62f8714fd7f2c",
+  "windows": [
+    {
+      "dataset": "KTH-SP2",
+      "sourceFile": "kth_sp2.swf",
+      "sourceBlob": "3649e1c8858a8f2d1eda02fdbb7761f6f4a92a8c",
+      "startLine": 1,
+      "endLine": 1000,
+      "parsed": 976,
+      "selected": 116
+    },
+    {
+      "dataset": "KTH-SP2",
+      "sourceFile": "kth_sp2.swf",
+      "sourceBlob": "3649e1c8858a8f2d1eda02fdbb7761f6f4a92a8c",
+      "startLine": 5001,
+      "endLine": 6000,
+      "parsed": 1000,
+      "selected": 295
+    },
+    {
+      "dataset": "KTH-SP2",
+      "sourceFile": "kth_sp2.swf",
+      "sourceBlob": "3649e1c8858a8f2d1eda02fdbb7761f6f4a92a8c",
+      "startLine": 10001,
+      "endLine": 11000,
+      "parsed": 1000,
+      "selected": 258
+    },
+    {
+      "dataset": "CTC-SP2",
+      "sourceFile": "ctc_sp2.swf",
+      "sourceBlob": "2b190536136a0726d8c83f81262ea7dd507ec247",
+      "startLine": 1,
+      "endLine": 1000,
+      "parsed": 971,
+      "selected": 340
+    },
+    {
+      "dataset": "CTC-SP2",
+      "sourceFile": "ctc_sp2.swf",
+      "sourceBlob": "2b190536136a0726d8c83f81262ea7dd507ec247",
+      "startLine": 5001,
+      "endLine": 6000,
+      "parsed": 1000,
+      "selected": 387
+    },
+    {
+      "dataset": "CTC-SP2",
+      "sourceFile": "ctc_sp2.swf",
+      "sourceBlob": "2b190536136a0726d8c83f81262ea7dd507ec247",
+      "startLine": 10001,
+      "endLine": 11000,
+      "parsed": 1000,
+      "selected": 331
+    }
+  ],
+  "selection": "Successful single-processor jobs, positive runtime; CTC additionally positive recorded CPU <= runtime; KTH uses recorded runtime proxy."
+}
