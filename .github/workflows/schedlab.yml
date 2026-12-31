@@ -10,5 +10,6 @@ jobs:
           node-version: 22
       - run: node --test tests/schedlab.test.mjs
       - run: node research/experiments.mjs
+      - run: node research/trace-experiments.mjs
       - run: node research/build-demo.mjs
       - run: git diff --exit-code -- research/results demo

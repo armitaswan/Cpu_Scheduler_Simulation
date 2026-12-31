@@ -95,3 +95,38 @@ Synthetic distributions are not calibrated to production traces. No multicore sc
 - Jain, Chiu & Hawe, *A Quantitative Measure of Fairness and Discrimination for Resource Allocation in Shared Computer Systems*, DEC Research Report TR-301, 1984.
 
 These are background references, not external experimental data.
+
+## External trace-driven evaluation (extension)
+
+To test policy behavior beyond the synthetic distributions, we use historical production HPC logs from the [Parallel Workloads Archive](https://www.cs.huji.ac.il/labs/parallel/workload/logs.html), in the [Standard Workload Format](https://www.cs.huji.ac.il/labs/parallel/workload/swf.html). The exact cleaned copies are [CTC SP2](https://github.com/wrench-project/task_clustering_batch_datasets/blob/f349db7f7783333f668e79618da62f8714fd7f2c/workloads/ctc_sp2.swf) and [KTH SP2](https://github.com/wrench-project/task_clustering_batch_datasets/blob/f349db7f7783333f668e79618da62f8714fd7f2c/workloads/kth_sp2.swf), pinned to repository commit f349db7f7783333f668e79618da62f8714fd7f2c. The logs originally record jobs on IBM SP2 parallel computers in the 1990s; they are not OS scheduling traces.
+
+### Sampling and transformation
+
+Three fixed, non-overlapping line intervals (1–1000, 5001–6000, 10001–11000) per log were selected, counting header lines in source line numbers. Of 5,947 parsed records, 1,727 successful single-processor jobs with positive runtime and nonnegative submit time were retained. CTC additionally requires positive measured CPU time no greater than wall runtime. CTC has 1,058 jobs and KTH has 669; window counts and original blob hashes are in data/provenance.json. The committed CSV contains only the relevant numerical fields, not user/account IDs. The extraction script takes the pinned source files as inputs.
+
+Within each window, submit time is shifted by the earliest retained submit timestamp; interarrival intervals are otherwise unchanged. CPU demand for CTC is ceil(recorded CPU seconds), which represents total CPU service for a one-processor job. KTH has missing CPU-time fields; recorded wallclock runtime is used as an explicit service proxy, with different interpretation. Each job is modeled as a single burst, with no observed I/O burst sequence. Priority is unavailable, so fixed-priority policies are excluded. Observed CPU demand gives SJF/SRTF perfect knowledge and is not a practical online prediction model.
+
+Every window is simulated on one hypothetical CPU for five policies with three dispatch-cost settings (0, 1, 5 seconds, not measured kernel costs), 60-second RR quantum and MLFQ quanta 60/120/240 seconds with a 600-second boost. An additional RR sensitivity study tests 30/120/300-second quantum across those costs. That gives 90 baseline + 54 sensitivity = 144 runs. The existing 1,940 synthetic runs remain separate, for 2,084 total. Trace experiments use seconds, not the synthetic demo's milliseconds.
+
+### Findings (dispatch cost 1 s, RR quantum 60 s)
+
+| Source | Policy | Mean wait (h) | Mean response (h) | Mean window utilization |
+|---|---|---:|---:|---:|
+| KTH-SP2 | FCFS | 109.05 | 109.05 | 0.858 |
+| KTH-SP2 | SJF | 50.54 | 50.54 | 0.858 |
+| KTH-SP2 | SRTF | 49.80 | 49.20 | 0.858 |
+| KTH-SP2 | RR | 116.38 | 0.74 | 0.845 |
+| KTH-SP2 | MLFQ | 116.38 | 0.71 | 0.846 |
+| CTC-SP2 | FCFS | 592.54 | 592.54 | 0.999 |
+| CTC-SP2 | SJF | 175.23 | 175.23 | 0.999 |
+| CTC-SP2 | SRTF | 174.58 | 173.79 | 0.999 |
+| CTC-SP2 | RR | 372.42 | 1.79 | 0.983 |
+| CTC-SP2 | MLFQ | 372.57 | 1.75 | 0.983 |
+
+Mean waiting and response pool jobs across the three windows via job-count weighting; other reported metrics are job-count-weighted averages of window metrics rather than pooled utilization or pooled percentiles. The raw CSV gives every window result. Window minimum and maximum are also included in the JSON summary. With only three selected windows per dataset, no significance claim or confidence interval is made.
+
+CTC SRTF lowers pooled mean waiting substantially relative to FCFS, whereas RR and MLFQ dramatically lower first response under these assumptions. KTH shows a similar trade-off but represents a wall-time proxy, not measured service. The large waiting times occur because production multi-processor arrivals are projected onto a single CPU, which is heavily overloaded. They are simulated counterfactuals, NOT the original recorded queue delays or evidence about actual SP2 or modern Linux scheduling. The trace selection excludes failed jobs and multi-processor jobs and is not representative of the full logs. A production-grade evaluation would need multicore/device models, measured dispatch overhead and true runnable/blocking traces.
+
+### Legacy audit (extension)
+
+Running the original Python suite in an isolated scratch copy exposed a missing import of dataclasses.field. After a temporary import-only repair, 40 tests were discovered: 22 passed, 6 failed, and 12 errored. These are known limitations of the historical coursework, not failures of the replacement engine; the original files are preserved, unsupported, and excluded from the research-edition CI. The 26 research-edition tests passed again and every trace simulation checks accounting invariants.

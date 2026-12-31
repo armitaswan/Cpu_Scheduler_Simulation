@@ -27,3 +27,12 @@ fetch('summary.json').then(r=>{if(!r.ok)throw Error('Could not load study');retu
  const show=()=>barChart($('study-bars'),data.summary.filter(r=>r.study==='baseline'&&r.profile===$('study-profile').value),'meanWaiting');$('study-profile').onchange=show;show();
  const s=data.summary.filter(r=>r.study==='sensitivity');const table=el('table'),head=el('thead'),tr=el('tr');['Quantum','Cost 0','Cost 1','Cost 3'].forEach(t=>tr.append(el('th','',t)));head.append(tr);table.append(head);const body=el('tbody');for(const q of [1,2,4,8,16,32]){const row=el('tr');row.append(el('td','',q+' ms'));for(const cost of [0,1,3])row.append(el('td','',num(s.find(r=>r.quantum===q&&r.switchCost===cost).meanResponse)));body.append(row);}table.append(body);$('sensitivity').append(table);
 }).catch(e=>{$('study-bars').textContent=e.message;});
+fetch('trace_summary.json').then(r=>{if(!r.ok)throw Error('Could not load trace study');return r.json();}).then(data=>{
+ const show=()=>{
+  const key=$('trace-metric').value;
+  const rows=data.summary.filter(r=>r.study==='baseline'&&r.switchCost===1&&r.dataset===$('trace-source').value);
+  const values=rows.map(r=>({...r,[key]:key==='utilization'?r[key]:r[key]/3600}));
+  barChart($('trace-bars'),values,key,key==='utilization');
+ };
+ $('trace-source').onchange=show;$('trace-metric').onchange=show;show();
+}).catch(e=>{$('trace-bars').textContent=e.message;});
